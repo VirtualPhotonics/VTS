@@ -875,7 +875,7 @@ for mci = 1:length(datanames)
             imagesc(d.Rho_Midpoints, d.Z_Midpoints, log10(squeeze(d.Mean(i, :, :))));
             colormap(jet);
             colorbar;
-            caxis([log10(minRadiance), log10(maxRadiance)]);
+            clim([log10(minRadiance), log10(maxRadiance)]);
             title(figname);
             set(gcf, 'Name', figname);
             ylabel('z [mm]');
@@ -1512,7 +1512,7 @@ for mci = 1:length(datanames)
             figure;
             imagesc(d.Rho_Midpoints, d.Time_Midpoints,  log10(squeeze(d.Mean(:, i, :))'));
             colorbar;
-            caxis([-15 0]);
+            clim([-15 0]);
             title(figname);
             set(gcf, 'Name', figname);
             ylabel('time [ns]');
@@ -1754,9 +1754,9 @@ for mci = 1:length(datanames)
         xdelta = diff(d.X(1:2));
         ydelta = diff(d.Y(1:2));
         timedelta = diff(d.Time(1:2));
-        fprintf(['Total reflectance captured by %s: %g\n'], d.Name, ...
+        fprintf('Total reflectance captured by %s: %g\n', d.Name, ...
             xdelta * ydelta * timedelta * sum(d.Mean, 'all'));
-        fprintf(['Total reflectance captured by %s - ROfXAndY: %g\n'], ...
+        fprintf('Total reflectance captured by %s - ROfXAndY: %g\n', ...
             d.Name, xdelta * ydelta * sum(d.ROfXAndY, 'all'));
     end
 

@@ -4,7 +4,6 @@ slash = filesep;  % get correct path delimiter for platform
 datadir = [outdir slash dataname];
 
 json = readAndParseJson([datadir slash dataname '.txt']);
-N = json.N;
 
 postProcessorResults = false;
 if (exist([datadir slash dataname '_database_infile.txt'],'file'))
@@ -12,6 +11,9 @@ if (exist([datadir slash dataname '_database_infile.txt'],'file'))
     databaseInputJson = readAndParseJson([datadir slash dataname '_database_infile.txt']);
     json.N = databaseInputJson.N;  % set this in case MCPP has mix of MC and pMC detectors
 end
+% assign return N to '.txt' for MCCL processing and to '_database_infile.txt' for MCPP
+N = json.N;
+
 numDetectors = length(json.DetectorInputs);
 for di = 1:numDetectors
     detector = json.DetectorInputs{di};
@@ -128,11 +130,11 @@ for di = 1:numDetectors
                         numel(ROfRhoAndTimeAndMaxDepth.Rho) - 1];
             dataCount = prod(dataSize);
             ROfRhoAndTimeAndMaxDepth.Mean = reshape( ...
-                readBinaryData(dataFile, prod(dataSize)), dataSize);
+                readBinaryData(dataFile, dataCount), dataSize);
             secondMomentFile = [dataFile '_2'];
             if detector.TallySecondMoment && exist(secondMomentFile, 'file')
                 ROfRhoAndTimeAndMaxDepth.SecondMoment = reshape( ...
-                    readBinaryData(dataFile, prod(dataSize)), dataSize);
+                    readBinaryData(dataFile, dataCount), dataSize);
                 ROfRhoAndTimeAndMaxDepth.Stdev = sqrt( ...
                     (ROfRhoAndTimeAndMaxDepth.SecondMoment - ...
                     ROfRhoAndTimeAndMaxDepth.Mean.^2) / json.N);
@@ -706,8 +708,6 @@ for di = 1:numDetectors
             ATotal.SecondMoment = ATotalData.SecondMoment;
             ATotal.Stdev = sqrt((ATotal.SecondMoment - ATotal.Mean.^2) / json.N);
             results{di}.ATotal = ATotal;
-            AOfRhoAndZ.Name = detector.Name;
-            dataFile = [datadir slash detector.Name];
         case 'AOfRhoAndZ'
             AOfRhoAndZ.Name = detector.Name;
             dataFile = [datadir slash detector.Name];
@@ -1739,7 +1739,7 @@ for di = 1:numDetectors
             end
             results{di}.ReflectedTimeOfRhoAndSubregionHist = ReflectedTimeOfRhoAndSubregionHist;
         case 'pMCATotal'
-            pMCAtotal.Name = detector.Name;           
+            pMCATotal.Name = detector.Name;           
             pMCATotal_txt = readAndParseJson([datadir slash detector.Name '.txt']);
             pMCATotal.Mean = pMCATotal_txt.Mean;              
             pMCATotal.SecondMoment = pMCATotal_txt.SecondMoment; 
@@ -1869,7 +1869,7 @@ for di = 1:numDetectors
             nTime = numel(pMCROfRhoAndTimeAndSubregion.Time) - 1;
             nRho = numel(pMCROfRhoAndTimeAndSubregion.Rho) - 1;
             dataFile = [datadir slash detector.Name];
-            dataSize = [tempNumberOfRegions * nTime * nRho];
+            dataSize = tempNumberOfRegions * nTime * nRho;
             pMCROfRhoAndTimeAndSubregion.Mean = readBinaryData( ...
                 dataFile, dataSize); % read column major json binary
             pMCROfRhoAndTimeAndSubregion.Mean = reshape( ...
