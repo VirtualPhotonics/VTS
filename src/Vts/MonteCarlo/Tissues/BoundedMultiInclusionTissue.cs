@@ -186,7 +186,7 @@ namespace Vts.MonteCarlo.Tissues
             // this code assumes that the first and last layer is air
             return _boundingRegion.OnBoundary(position) ||
                 position.Z < 1e-10 ||
-                Math.Abs(position.Z - ((LayerTissueRegion)_layerRegions.Last()).ZRange.Start) < 1e-10;
+                Math.Abs(position.Z - ((LayerTissueRegion)_layerRegions[^1]).ZRange.Start) < 1e-10;
         }
 
         /// <summary>
@@ -242,7 +242,7 @@ namespace Vts.MonteCarlo.Tissues
             {
                 return PhotonStateType.PseudoReflectedTissueBoundary;
             }
-            return Math.Abs(position.Z - ((LayerTissueRegion)_layerRegions.Last()).ZRange.Start) < 1e-10
+            return Math.Abs(position.Z - ((LayerTissueRegion)_layerRegions[^1]).ZRange.Start) < 1e-10
                 ? PhotonStateType.PseudoTransmittedTissueBoundary
                 : PhotonStateType.PseudoBoundingVolumeTissueBoundary;
         }
