@@ -1,4 +1,3 @@
-using MathNet.Numerics.Distributions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -32,9 +31,7 @@ namespace Vts.MonteCarlo.Tissues
         private readonly IList<ITissueRegion> _layerRegions;
         private readonly IList<ITissueRegion> _inclusionRegions;
         private readonly int _boundingRegionExteriorIndex;
-        private readonly IList<int> _tissueLayersInsideBoundIndices;
-        private readonly IList<int> _tissueInclusionsInsideBoundIndices;
-        private readonly IList<int> _layerRegionIndicesOfInclusion;
+        private readonly List<int> _layerRegionIndicesOfInclusion;
 
         /// <summary>
         /// Creates an instance of a BoundedWithMultiInclusionTissue
@@ -49,28 +46,17 @@ namespace Vts.MonteCarlo.Tissues
             : base(layerRegions)
         {
             // overwrite the Regions property in the TissueBase class (will be called last in the most derived class)
-           
-            // bounding region is always last by convention
+            // regions of tissue = (layers then bounding region then inclusions)
             Regions = layerRegions.Concat(inclusions).Concat(boundingRegion).ToArray();
             _layerRegions = layerRegions;
             _inclusionRegions = inclusions;
             _boundingRegion = boundingRegion;
-            // boundingRegionExteriorIndex is the area *outside* of the bounding region
-            _boundingRegionExteriorIndex = Regions.Count - 1; // index is, by convention last of all regions
-            // create list of tissue layers inside bounding region, assumes air-multilayer-air tissue
-            _tissueLayersInsideBoundIndices = new List<int>();
-            for (var i = 1; i < layerRegions.Count - 1; i++)
-            {
-                _tissueLayersInsideBoundIndices.Add(i);
-            }
-            // create list of inclusions inside bounding region
-            _tissueInclusionsInsideBoundIndices = new List<int>();
-            for (var j = 1; j < inclusions.Count - 1; j++)
-            {
-                _tissueInclusionsInsideBoundIndices.Add(j + _tissueLayersInsideBoundIndices.Count + 1); // +1 for bounding region exterior index
-            }
+            // boundingRegionExteriorIndex is the area *outside* of the bounding region and
+            // index is by convention last after the layers and inclusions    
+            _boundingRegionExteriorIndex = Regions.Count - 1; 
+
             // determine which layers have inclusion
-            _layerRegionIndicesOfInclusion = new List<int>();
+            _layerRegionIndicesOfInclusion = [];
             foreach (var inclusionRegion in _inclusionRegions)
             {
                 for (var i = 0; i < _layerRegions.Count; i++)
@@ -87,17 +73,15 @@ namespace Vts.MonteCarlo.Tissues
         public BoundedMultiInclusionTissue()
             : this(
                 new CaplessVoxelTissueRegion(),
-                new List<ITissueRegion>
-                {
+                [
                     new InfiniteCylinderTissueRegion(
                         new Position(0, 0, 5), 1,
                         new OpticalProperties(0.01, 1.0, 0.8, 1.4)),
                     new InfiniteCylinderTissueRegion(
                         new Position(0, 0, 15), 1,
                         new OpticalProperties(0.01, 1.0, 0.8, 1.4))
-                },
-                new List<ITissueRegion>
-                {
+                ],
+                [
                     new LayerTissueRegion(
                         new DoubleRange(double.NegativeInfinity, 0.0),
                         new OpticalProperties(0.0, 1e-10, 1.0, 1.0)),
@@ -110,13 +94,12 @@ namespace Vts.MonteCarlo.Tissues
                     new LayerTissueRegion(
                         new DoubleRange(100.0, double.PositiveInfinity),
                         new OpticalProperties(0.0, 1e-10, 1.0, 1.0))
-                }
-               )
+                    ])
         {
         }
 
         /// <summary>
-        /// method to get tissue region index of photon's current position
+        /// Method to get tissue region index of photon's current position
         /// </summary>
         /// <param name="position">photon Position</param>
         /// <returns>integer tissue region index</returns>

@@ -49,6 +49,14 @@ namespace Vts.Test.MonteCarlo.Tissues
             Assert.That(infiniteCylinders[1].Center.Y, Is.EqualTo(0.0));
             Assert.That(infiniteCylinders[1].Center.Z, Is.EqualTo(5.0));
             Assert.That(layers[1].Center.Z, Is.EqualTo(5.0));
+            // verify order of regions in Regions property: layers then inclusions
+            // then bounding voxel region
+            Assert.That(i.Regions[0], Is.EqualTo(layers[0]));
+            Assert.That(i.Regions[1], Is.EqualTo(layers[1]));
+            Assert.That(i.Regions[2], Is.EqualTo(layers[2]));
+            Assert.That(i.Regions[3], Is.EqualTo(infiniteCylinders[0]));
+            Assert.That(i.Regions[4], Is.EqualTo(infiniteCylinders[1]));
+            Assert.That(i.Regions[5], Is.EqualTo(i.VoxelRegion));
         }
 
         /// <summary>

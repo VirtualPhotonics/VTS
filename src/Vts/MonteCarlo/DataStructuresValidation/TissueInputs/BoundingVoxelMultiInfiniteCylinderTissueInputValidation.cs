@@ -21,7 +21,7 @@ namespace Vts.MonteCarlo
         {
             var layers = ((BoundingVoxelMultiInfiniteCylinderTissueInput)input).LayerRegions.Select(region => (LayerTissueRegion)region).ToArray();
             var boundingVoxel = (CaplessVoxelTissueRegion)((BoundingVoxelMultiInfiniteCylinderTissueInput)input).VoxelRegion;
-            var cylinders = (IList<InfiniteCylinderTissueRegion>)((BoundingVoxelMultiInfiniteCylinderTissueInput)input).InclusionRegions.Select(
+            IList<InfiniteCylinderTissueRegion> cylinders = ((BoundingVoxelMultiInfiniteCylinderTissueInput)input).InclusionRegions.Select(
                 region => (InfiniteCylinderTissueRegion)region).ToArray();
             var tempResult = ValidateGeometry(layers, boundingVoxel, cylinders);
             return tempResult;
@@ -48,7 +48,7 @@ namespace Vts.MonteCarlo
             
             // check that there is at least one layer of tissue 
             var layerTissueRegions = tissueLayers.ToList();
-            if (!layerTissueRegions.Any())
+            if (layerTissueRegions.Count == 0)
             {
                 tempResult = new ValidationResult(
                     false,
@@ -58,8 +58,8 @@ namespace Vts.MonteCarlo
 
             if (!tempResult.IsValid) return tempResult;
 
+            // check that bounding voxel has same height as tissue
             var layersHeight = layerTissueRegions.Sum(layer => layer.ZRange.Delta);
-
             if (Math.Abs(boundingVoxel.Z.Delta - layersHeight) > 1e-3)
             {
                 tempResult = new ValidationResult(
@@ -70,9 +70,21 @@ namespace Vts.MonteCarlo
 
             if (!tempResult.IsValid) return tempResult;
 
+            // check that infinite cylinders are contained within a tissue layer
+            if (cylinders.Any(infiniteCylinder => !layerTissueRegions.Any(layer =>
+                    layer.ContainsPosition(infiniteCylinder.Center) &&
+                    infiniteCylinder.Center.Z + infiniteCylinder.Radius <= layer.ZRange.Stop &&
+                    infiniteCylinder.Center.Z - infiniteCylinder.Radius >= layer.ZRange.Start)))
+            {
+                return new ValidationResult(
+                    false,
+                    "BoundingVoxelMultiInfiniteCylindersTissueInput: all InfiniteCylinders must be contained within a tissue layer",
+                    "BoundingVoxelMultiInfiniteCylindersTissueInput: make sure all InfiniteCylinders are contained within a tissue layer");
+            }
+
             return new ValidationResult(
                 true,
-                "BoundingVoxelMultiInfiniteCylindersTissueInput: geometry and refractive index settings validated");
+                "BoundingVoxelMultiInfiniteCylindersTissueInput: geometry settings validated");
         }
     }
 }

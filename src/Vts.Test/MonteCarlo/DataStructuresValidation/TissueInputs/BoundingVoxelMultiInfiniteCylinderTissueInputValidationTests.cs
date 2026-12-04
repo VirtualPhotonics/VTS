@@ -75,15 +75,15 @@ namespace Vts.Test.MonteCarlo.DataStructuresValidation.TissueInputs
                             new DoubleRange(-10.0, 10),
                             new DoubleRange(-10.0, 10),
                             new DoubleRange(0.0, 0),
-                            new OpticalProperties(0.01, 1.0, 0.8, 1.4)), 
-                        new ITissueRegion[] {
+                            new OpticalProperties(0.01, 1.0, 0.8, 1.4)),
+                        [
                             new InfiniteCylinderTissueRegion(
                                 new Position(0, 0, 5), 1,
                                 new OpticalProperties(0.01, 1.0, 0.8, 1.4)),
                             new InfiniteCylinderTissueRegion(
                                 new Position(0, 0, 15), 1,
                                 new OpticalProperties(0.01, 1.0, 0.8, 1.4))
-                        },
+                        ],
                         [
                         new LayerTissueRegion(
                             new DoubleRange(double.NegativeInfinity, 0.0),
@@ -142,10 +142,10 @@ namespace Vts.Test.MonteCarlo.DataStructuresValidation.TissueInputs
         }
 
         /// <summary>
-        /// Test to check that InfiniteCylinder is entirely contained within tissue layer
+        /// Test to check that an infinite cylinder is entirely contained within tissue layer
         /// </summary>
         [Test]
-        public void validate_InfiniteCylinder_is_within_tissue_layer()
+        public void validate_one_InfiniteCylinder_is_within_tissue_layer()
         {
             var input = new SimulationInput(
                 10,

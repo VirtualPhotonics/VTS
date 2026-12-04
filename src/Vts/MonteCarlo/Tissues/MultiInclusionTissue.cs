@@ -24,11 +24,11 @@ namespace Vts.MonteCarlo.Tissues
     /// </summary>
     public class MultiInclusionTissue : MultiLayerTissue, ITissue
     {
-        private readonly IList<LayerTissueRegion> _layerRegions;
+        private readonly List<LayerTissueRegion> _layerRegions;
         // the following two will have the same list length and map to each other, i.e. for inclusionRegion[i],
         // the corresponding layer region is _layerRegions[_layerRegionIndicesOfInclusion[i]]
-        private readonly IList<ITissueRegion> _inclusionRegions;
-        private readonly IList<int> _layerRegionIndicesOfInclusion;
+        private readonly List<ITissueRegion> _inclusionRegions;
+        private readonly List<int> _layerRegionIndicesOfInclusion;
 
         /// <summary>
         /// Creates an instance of a MultiInclusionTissue
@@ -47,7 +47,7 @@ namespace Vts.MonteCarlo.Tissues
             _layerRegions = layerRegions.Select(r => (LayerTissueRegion)r).ToList();
             _inclusionRegions = inclusionRegions.Select(r => r).ToList();
             // determine which layers have inclusion
-            _layerRegionIndicesOfInclusion = new List<int>();
+            _layerRegionIndicesOfInclusion = [];
             foreach (var inclusionRegion in _inclusionRegions)
             {
                 for (var i = 0; i < _layerRegions.Count; i++) 

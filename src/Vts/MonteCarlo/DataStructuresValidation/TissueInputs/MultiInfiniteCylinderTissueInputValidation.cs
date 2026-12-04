@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Vts.IO;
 using Vts.MonteCarlo.DataStructuresValidation;
 using Vts.MonteCarlo.Extensions;
 using Vts.MonteCarlo.Tissues;
@@ -10,8 +9,7 @@ namespace Vts.MonteCarlo
 {
     /// <summary>
     /// This verifies that the infinite cylinders are entirely contained within a tissue layer,
-    /// that only one tissue layer is defined, and that the refractive index of the
-    /// tissue layer and InfiniteCylinder match.
+    /// that only one tissue layer is defined
     /// </summary>
     public static class MultiInfiniteCylinderTissueInputValidation
     {
@@ -38,26 +36,25 @@ namespace Vts.MonteCarlo
         /// <param name="infiniteCylinders">list of InfiniteCylinderTissueRegion</param>
         /// <returns>An instance of the ValidationResult class</returns>
         private static ValidationResult ValidateGeometry(IList<LayerTissueRegion> layers,
-            IList<InfiniteCylinderTissueRegion> infiniteCylinders)
+            InfiniteCylinderTissueRegion[] infiniteCylinders)
         {
             // check that layer definition is valid
-            var tempResult = MultiLayerTissueInputValidation.ValidateLayers(layers);
-
-            if (!tempResult.IsValid) return tempResult;
-            
-            // check that cylinder radius is not 0
-            foreach (var infiniteCylinder in infiniteCylinders)
+            if (!MultiLayerTissueInputValidation.ValidateLayers(layers).IsValid)
             {
-                if (infiniteCylinder.Radius <= 0)
-                {
-                    tempResult = new ValidationResult(
-                        false,
-                        "MultiInfiniteCylinderTissueInput: InfiniteCylinder has a radial axis equal to 0",
-                        "MultiInfiniteCylinderTissueInput: make sure radius > 0");
-                }
+                return new ValidationResult(
+                    false,
+                    "MultiInfiniteCylinderTissueInput: Layer definition is invalid",
+                    "MultiInfiniteCylinderTissueInput: make sure layer definition is valid");
             }
 
-            if (!tempResult.IsValid) return tempResult;
+            // check that cylinder radius is not 0
+            if (infiniteCylinders.Any(infiniteCylinder => infiniteCylinder.Radius <= 0))
+            {
+                return new ValidationResult(
+                    false,
+                    "MultiInfiniteCylinderTissueInput: InfiniteCylinder has a radial axis equal to 0",
+                    "MultiInfiniteCylinderTissueInput: make sure radius > 0");
+            }
 
             // test for air layers and eliminate from list
             var tissueLayers = layers.Where(layer => !layer.IsAir());
@@ -66,36 +63,29 @@ namespace Vts.MonteCarlo
             var layerTissueRegions = tissueLayers.ToList();
             if (layerTissueRegions.Count == 0)
             {
-                tempResult = new ValidationResult(
+                return new ValidationResult(
                     false,
                     "MultiInfiniteCylinderTissueInput: tissue layer is assumed to be at least a Multi layer with air layer above and below",
                     "MultiInfiniteCylinderTissueInput: redefine tissue definition to contain at least a Multi layer of tissue");
             }
 
-            if (!tempResult.IsValid) return tempResult;
-
             // check that InfiniteCylinder contained within a tissue layer
-            foreach (var infiniteCylinder in infiniteCylinders)
-            {
-                var correctlyContainedInLayer = layerTissueRegions.Any(layer =>
+            if (infiniteCylinders.Select(infiniteCylinder => layerTissueRegions.Any(layer =>
                     layer.ContainsPosition(infiniteCylinder.Center) &&
                     infiniteCylinder.Center.Z + infiniteCylinder.Radius <= layer.ZRange.Stop &&
                     infiniteCylinder.Center.Z - infiniteCylinder.Radius >= layer.ZRange.Start
-                );
-                if (!correctlyContainedInLayer)
-                {
-                    tempResult = new ValidationResult(
-                        false,
-                        "MultiInfiniteCylinderTissueInput: InfiniteCylinders must be entirely contained within a tissue layer",
-                        "MultiInfiniteCylinderTissueInput: resize Radius of InfiniteCylinder dimension so that 2*Radius<thickness of layer of inclusion");
-
-                }
+                )).Any(correctlyContainedInLayer => !correctlyContainedInLayer))
+            {
+                return new ValidationResult(
+                    false,
+                    "MultiInfiniteCylinderTissueInput: InfiniteCylinders must be entirely contained within a tissue layer",
+                    "MultiInfiniteCylinderTissueInput: resize Radius of InfiniteCylinder dimension so that 2*Radius<thickness of layer of inclusion");
             }
 
             // check that the multiple infinite cylinders do not intersect
-            for (var i = 0; i < infiniteCylinders.Count; i++)
+            for (var i = 0; i < infiniteCylinders.Length; i++)
             {
-                for (var j = i + 1; j < infiniteCylinders.Count; j++)
+                for (var j = i + 1; j < infiniteCylinders.Length; j++)
                 {
                     // determine distance between centers
                     var d = Math.Sqrt((infiniteCylinders[i].Center.X - infiniteCylinders[j].Center.X) *
@@ -105,7 +95,7 @@ namespace Vts.MonteCarlo
                     // check if one inside the other
                     if (d < Math.Abs(infiniteCylinders[i].Radius - infiniteCylinders[j].Radius))
                     {
-                        tempResult = new ValidationResult(
+                        return new ValidationResult(
                             false,
                             "MultiInfiniteCylinderTissueInput: InfiniteCylinders must not be contained within each other",
                             "MultiInfiniteCylinderTissueInput: redefine cylinders so that they are not concentric");
@@ -114,16 +104,13 @@ namespace Vts.MonteCarlo
                     // check if intersection, i.e. |r_1 - r_2| < d < r_1 + r_2
                     if (d < infiniteCylinders[i].Radius + infiniteCylinders[j].Radius)
                     {
-                        tempResult = new ValidationResult(
+                        return new ValidationResult(
                             false,
                             "MultiInfiniteCylinderTissueInput: InfiniteCylinders cannot intersect",
                             "MultiInfiniteCylinderTissueInput: redefine cylinders so that they do not intersect");
                     }
                 }
-
             }
-
-            if (!tempResult.IsValid) return tempResult;
 
             return new ValidationResult(
                 true,

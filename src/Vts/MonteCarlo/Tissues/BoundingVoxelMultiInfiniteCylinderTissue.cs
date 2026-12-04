@@ -74,10 +74,10 @@ namespace Vts.MonteCarlo.Tissues
         }
 
         /// <summary>
-        /// regions of tissue (layers and bounding voxel)
+        /// regions of tissue (layers then inclusions then bounding voxel)
         /// </summary>
         [IgnoreDataMember]
-        public ITissueRegion[] Regions => LayerRegions.Concat(VoxelRegion).Concat(InclusionRegions).ToArray();
+        public ITissueRegion[] Regions => [.. LayerRegions, .. InclusionRegions, VoxelRegion];
 
         /// <summary>
         /// tissue capless cylinder region
