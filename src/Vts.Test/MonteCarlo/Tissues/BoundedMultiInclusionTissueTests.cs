@@ -85,6 +85,31 @@ namespace Vts.Test.MonteCarlo.Tissues
         }
 
         /// <summary>
+        /// Test default constructor
+        /// </summary>
+        [Test]
+        public void Validate_default_constructor()
+        {
+            var i = _oneLayerTissueBoundedByVoxelMultiInfiniteCylinder;
+            // verify order of regions in Regions property: layers then inclusions
+            // then bounding voxel region
+            // tissue layer
+            Assert.That(i.Regions[1].Center.Z, Is.EqualTo(50.0));
+            // first infinite cylinder
+            Assert.That(i.Regions[3].Center.X, Is.EqualTo(0.0));
+            Assert.That(i.Regions[3].Center.Y, Is.EqualTo(0.0));
+            Assert.That(i.Regions[3].Center.Z, Is.EqualTo(1.5));
+            // second infinite cylinder
+            Assert.That(i.Regions[4].Center.X, Is.EqualTo(0.0));
+            Assert.That(i.Regions[4].Center.Y, Is.EqualTo(0.0));
+            Assert.That(i.Regions[4].Center.Z, Is.EqualTo(5.0));
+            // bounding voxel region
+            Assert.That(i.Regions[5].Center.X, Is.EqualTo(0.0));
+            Assert.That(i.Regions[5].Center.Y, Is.EqualTo(0.0));
+            Assert.That(i.Regions[5].Center.Z, Is.EqualTo(5.0));
+        }
+
+        /// <summary>
         /// Validate method GetRegionIndex return correct Boolean.
         /// Order of tissue region indices: layers, bounding region, inclusions.
         /// </summary>
