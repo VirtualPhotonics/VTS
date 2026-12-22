@@ -23,7 +23,6 @@ namespace Vts.MonteCarlo
             var layers = ((SingleEllipsoidTissueInput)input).LayerRegions.Select(region => (LayerTissueRegion)region).ToArray();
             var ellipsoid = (EllipsoidTissueRegion)((SingleEllipsoidTissueInput)input).EllipsoidRegion;
             var tempResult = ValidateGeometry(layers, ellipsoid);
-
             return tempResult;
         }
 
@@ -41,7 +40,7 @@ namespace Vts.MonteCarlo
 
             if (!tempResult.IsValid) return tempResult;
 
-            if (ellipsoid.Dx == 0 || ellipsoid.Dy == 0 || ellipsoid.Dz == 0)
+            if (ellipsoid.Dx <= 0 || ellipsoid.Dy <= 0 || ellipsoid.Dz <= 0)
             {
                 tempResult = new ValidationResult(
                     false,

@@ -24,8 +24,6 @@ namespace Vts.MonteCarlo
             var voxel = (VoxelTissueRegion)((SingleVoxelTissueInput)input).VoxelRegion;
             
             var tempResult = ValidateGeometry(layers, voxel);
-            if (!tempResult.IsValid || !tempResult.IsValid) return tempResult;
-
             return tempResult;
         }
 
@@ -87,7 +85,7 @@ namespace Vts.MonteCarlo
 
             return new ValidationResult(
                 true,
-                "SingleVoxelTissueInput: geometry and refractive index settings validated");
+                "SingleVoxelTissueInput: geometry settings validated");
         }
 
     }
