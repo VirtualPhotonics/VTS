@@ -26,7 +26,7 @@ namespace Vts.MonteCarlo.Tissues
             TissueType = "MultiInfiniteCylinder";
             InfiniteCylinderRegions = infiniteCylinderRegions;
             LayerRegions = layerRegions;
-            Regions = LayerRegions.Concat(InfiniteCylinderRegions).ToArray();
+            Regions = [.. LayerRegions, .. InfiniteCylinderRegions];
         }
 
         /// <summary>
@@ -76,7 +76,7 @@ namespace Vts.MonteCarlo.Tissues
             set
             {
                 field = value;
-                if (LayerRegions != null) Regions = LayerRegions.Concat(field).ToArray();
+                if (LayerRegions != null) Regions = [.. LayerRegions, .. field];
             }
         }
 
@@ -89,7 +89,7 @@ namespace Vts.MonteCarlo.Tissues
             set
             {
                 field = value;
-                if (InfiniteCylinderRegions != null) Regions = field.Concat(InfiniteCylinderRegions).ToArray();
+                if (InfiniteCylinderRegions != null) Regions = [.. field, .. InfiniteCylinderRegions];
             }
         }
 

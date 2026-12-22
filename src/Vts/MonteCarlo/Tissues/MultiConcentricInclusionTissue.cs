@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using NLog.LayoutRenderers.Wrappers;
 using Vts.Common;
 using Vts.MonteCarlo.PhotonData;
 
@@ -50,11 +49,10 @@ namespace Vts.MonteCarlo.Tissues
         /// </summary>
         public MultiConcentricInclusionTissue()
             : this(
-                new ITissueRegion[]
-                    {
-                        new InfiniteCylinderTissueRegion(),
+                [
+                    new InfiniteCylinderTissueRegion(),
                         new InfiniteCylinderTissueRegion()
-                    },
+                ],
         new MultiLayerTissueInput().Regions)
         {
         }

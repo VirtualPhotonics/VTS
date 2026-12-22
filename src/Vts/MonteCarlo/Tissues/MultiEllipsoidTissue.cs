@@ -26,7 +26,7 @@ namespace Vts.MonteCarlo.Tissues
             TissueType = "MultiEllipsoid";
             EllipsoidRegions = ellipsoidRegions;
             LayerRegions = layerRegions;
-            Regions = LayerRegions.Concat(EllipsoidRegions).ToArray();
+            Regions = [.. LayerRegions, .. EllipsoidRegions];
         }
 
         /// <summary>
@@ -78,7 +78,7 @@ namespace Vts.MonteCarlo.Tissues
             set
             {
                 field = value;
-                if (LayerRegions != null) Regions = LayerRegions.Concat(field).ToArray();
+                if (LayerRegions != null) Regions = [.. LayerRegions, .. field];
             }
         }
 
@@ -91,7 +91,7 @@ namespace Vts.MonteCarlo.Tissues
             set
             {
                 field = value;
-                if (EllipsoidRegions != null) Regions = field.Concat(EllipsoidRegions).ToArray();
+                if (EllipsoidRegions != null) Regions = [.. field, .. EllipsoidRegions];
             }
         }
 

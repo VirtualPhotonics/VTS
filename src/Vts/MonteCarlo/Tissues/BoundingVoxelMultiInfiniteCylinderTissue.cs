@@ -33,7 +33,7 @@ namespace Vts.MonteCarlo.Tissues
             VoxelRegion = (CaplessVoxelTissueRegion)caplessVoxelRegion;
             InclusionRegions = inclusionRegions;
             LayerRegions = layerRegions;
-            Regions = layerRegions.Concat(inclusionRegions).Concat(caplessVoxelRegion).ToArray();
+            Regions = [.. layerRegions, .. inclusionRegions, caplessVoxelRegion];
         }
 
         /// <summary>

@@ -42,7 +42,7 @@ namespace Vts.MonteCarlo.Tissues
             : base(layerRegions)
         {
             // overwrite the Regions property in the TissueBase class (will be called last in the most derived class)
-            Regions = layerRegions.Concat(inclusionRegions).ToArray();
+            Regions = [.. layerRegions, .. inclusionRegions];
 
             _layerRegions = layerRegions.Select(r => (LayerTissueRegion)r).ToList();
             _inclusionRegions = inclusionRegions.Select(r => r).ToList();
