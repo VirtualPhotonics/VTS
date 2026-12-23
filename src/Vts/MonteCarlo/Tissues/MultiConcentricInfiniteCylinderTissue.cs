@@ -27,8 +27,8 @@ namespace Vts.MonteCarlo.Tissues
             TissueType = "MultiConcentricInfiniteCylinder";
             LayerRegions = layerRegions;
             InfiniteCylinderRegions = infiniteCylinderRegions;
-            RegionPhaseFunctionInputs = new Dictionary<string, IPhaseFunctionInput>();
             Regions = LayerRegions.Concat(InfiniteCylinderRegions).ToArray();
+            RegionPhaseFunctionInputs = new Dictionary<string, IPhaseFunctionInput>();
         }
 
         /// <summary>

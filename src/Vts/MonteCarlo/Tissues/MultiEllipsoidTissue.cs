@@ -1,5 +1,3 @@
-using System;
-using System.Linq;
 using System.Collections.Generic;
 using System.Runtime.Serialization;
 using Vts.Common;
@@ -7,13 +5,17 @@ using Vts.Common;
 namespace Vts.MonteCarlo.Tissues
 {
     /// <summary>
-    /// Implements ITissueInput.  Defines input to SingleEllipsoidTissue class.
+    /// Implements ITissueInput.  Defines input to MultiEllipsoidTissue class.
+    /// Defines a tissue geometry comprised of a list of ellipsoids with axes aligned with Cartesian axes,
+    /// embedded within *multiple* (non-air) layers of a layered slab.  An example would be a two layer
+    /// phantom with multiple ellipsoids in each layer. The layers are assumed to be infinite in the
+    /// x and y directions. The ellipsoids can be located anywhere within the layers, but can not
+    /// overlap with each other or with the layer boundaries.  The tissue is assumed to be
+    /// surrounded by air above and below, which must be specified as the first and last layers in the
+    /// list of LayerTissueRegion objects.
     /// </summary>
     public class MultiEllipsoidTissueInput : TissueInput, ITissueInput
     {
-        private ITissueRegion[] _ellipsoidRegions;
-        private ITissueRegion[] _layerRegions;
-
         /// <summary>
         /// allows definition of single ellipsoid tissue
         /// </summary>
@@ -24,8 +26,8 @@ namespace Vts.MonteCarlo.Tissues
             TissueType = "MultiEllipsoid";
             EllipsoidRegions = ellipsoidRegions;
             LayerRegions = layerRegions;
+            Regions = [.. layerRegions, .. ellipsoidRegions];
             RegionPhaseFunctionInputs = new Dictionary<string, IPhaseFunctionInput>();
-            Regions = LayerRegions.Concat(EllipsoidRegions).ToArray();
         }
 
         /// <summary>
@@ -34,45 +36,42 @@ namespace Vts.MonteCarlo.Tissues
         /// </summary>
         public MultiEllipsoidTissueInput()
             : this(
-                new ITissueRegion[]
-                {
+                [
                     new EllipsoidTissueRegion(
                         new Position(10, 0, 10),
                         5.0,
                         1.0,
                         5.0,
                         new OpticalProperties(0.1, 1.0, 0.8, 1.4),
-                        "HenyeyGreensteinKey1"),
+                        "HenyeyGreensteinKey4"),
                     new EllipsoidTissueRegion(
                         new Position(0, 0, 40),
                         5.0,
                         0,
                         5.0,
                         new OpticalProperties(0.05, 1.0, 0.8, 1.4),
-                        "HenyeyGreensteinKey2")
-                },
-                new ITissueRegion[]
-                {
+                        "HenyeyGreensteinKey5")
+                ],
+                [
                     new LayerTissueRegion(
                         new DoubleRange(double.NegativeInfinity, 0.0),
                         new OpticalProperties( 0.0, 1e-10, 1.0, 1.0),
-                        "HenyeyGreensteinKey3"),
+                        "HenyeyGreensteinKey1"),
                     new LayerTissueRegion(
                         new DoubleRange(0.0, 50.0),
                         new OpticalProperties(0.01, 1.0, 0.8, 1.4),
-                        "HenyeyGreensteinKey4"),
+                        "HenyeyGreensteinKey2"),
                     new LayerTissueRegion(
                         new DoubleRange(100.0, double.PositiveInfinity),
                         new OpticalProperties( 0.0, 1e-10, 1.0, 1.0),
-                        "HenyeyGreensteinKey5")
-                })
+                        "HenyeyGreensteinKey3")
+                ])
         {  
             RegionPhaseFunctionInputs.Add("HenyeyGreensteinKey1", new HenyeyGreensteinPhaseFunctionInput());
             RegionPhaseFunctionInputs.Add("HenyeyGreensteinKey2", new HenyeyGreensteinPhaseFunctionInput());
             RegionPhaseFunctionInputs.Add("HenyeyGreensteinKey3", new HenyeyGreensteinPhaseFunctionInput());
             RegionPhaseFunctionInputs.Add("HenyeyGreensteinKey4", new HenyeyGreensteinPhaseFunctionInput());
             RegionPhaseFunctionInputs.Add("HenyeyGreensteinKey5", new HenyeyGreensteinPhaseFunctionInput());
-   
         }
 
         /// <summary>
@@ -82,27 +81,28 @@ namespace Vts.MonteCarlo.Tissues
         public ITissueRegion[] Regions { get; private set; }
 
         /// <summary>
+        /// tissue ellipsoid regions
+        /// </summary>
+        public ITissueRegion[] EllipsoidRegions
+        {
+            get;
+            set
+            {
+                field = value;
+                if (LayerRegions != null) Regions = [.. LayerRegions, .. field];
+            }
+        }
+
+        /// <summary>
         /// tissue layer regions
         /// </summary>
         public ITissueRegion[] LayerRegions
         {
-            get => _layerRegions;
+            get;
             set
             {
-                _layerRegions = value;
-                if (EllipsoidRegions != null) Regions = _layerRegions.Concat(EllipsoidRegions).ToArray();
-            }
-        }
-        /// <summary>
-        /// tissue ellipsoid region
-        /// </summary>
-        public ITissueRegion[] EllipsoidRegions
-        {
-            get => _ellipsoidRegions;
-            set
-            {
-                _ellipsoidRegions = value;
-                if (LayerRegions != null) Regions = LayerRegions.Concat(_ellipsoidRegions).ToArray();
+                field = value;
+                if (EllipsoidRegions != null) Regions = [.. field, .. EllipsoidRegions];
             }
         }
 
@@ -110,6 +110,7 @@ namespace Vts.MonteCarlo.Tissues
         /// dictionary of region phase function inputs
         /// </summary>
         public IDictionary<string, IPhaseFunctionInput> RegionPhaseFunctionInputs { get; set; }
+        
 
         /// <summary>
         /// Required factory method to create the corresponding 
@@ -120,7 +121,11 @@ namespace Vts.MonteCarlo.Tissues
         /// <param name="russianRouletteWeightThreshold">Russian Roulette Weight Threshold</param>
         public ITissue CreateTissue(AbsorptionWeightingType awt, IDictionary<string, IPhaseFunction> regionPhaseFunctions, double russianRouletteWeightThreshold)
         {
-            throw new NotImplementedException();
+            var t = new MultiInclusionTissue(EllipsoidRegions, LayerRegions);
+
+            t.Initialize(awt, regionPhaseFunctions, russianRouletteWeightThreshold);
+
+            return t;
         }
      
     }
